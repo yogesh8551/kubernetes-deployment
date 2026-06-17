@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smartpet-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: smartpet-db
+  template:
+    metadata:
+      labels:
+        app: smartpet-db
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:17-alpine
+        ports:
+        - containerPort: 5432
+
+        env:
+        - name: POSTGRES_DB
+          value: "smartpet_db"
+
+        - name: POSTGRES_USER
+          value: "Yogeshwar"
+
+        - name: POSTGRES_PASSWORD
+          value: "Admin@123"

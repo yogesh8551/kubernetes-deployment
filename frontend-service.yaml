@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: smartpet-frontend
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+
+spec:
+  type: LoadBalancer
+
+  selector:
+    app: smartpet-frontend
+
+  ports:
+  - port: 80
+    targetPort: 5173

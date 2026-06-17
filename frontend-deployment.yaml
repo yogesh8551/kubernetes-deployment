@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: smartpet-frontend
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: smartpet-frontend
+
+  template:
+    metadata:
+      labels:
+        app: smartpet-frontend
+
+    spec:
+      imagePullSecrets:
+      - name: ghcr-secret
+
+      containers:
+      - name: smartpet-frontend
+        image: ghcr.io/yogesh8551/smart-pet-frontend:latest
+        imagePullPolicy: Always
+
+        ports:
+        - containerPort: 5173

@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: smartpet-backend
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: smartpet-backend
+
+  template:
+    metadata:
+      labels:
+        app: smartpet-backend
+
+    spec:
+      imagePullSecrets:
+      - name: ghcr-secret
+
+      containers:
+      - name: smartpet-backend
+        image: ghcr.io/yogesh8551/smart-pet-backend:latest
+        imagePullPolicy: Always
+
+        ports:
+        - containerPort: 8080
+
+        env:
+        - name: SPRING_DATASOURCE_URL
+          value: jdbc:postgresql://smartpet-db:5432/smartpet_db
+        - name: SPRING_DATASOURCE_USERNAME
+          value: Yogeshwar
+        - name: SPRING_DATASOURCE_PASSWORD
+          value: Admin@123
