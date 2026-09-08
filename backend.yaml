@@ -1,0 +1,105 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: ai-film
+spec:
+  selector:
+    app: backend
+  ports:
+  - port: 8000
+    targetPort: 8000
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: ai-film
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: backend
+
+  template:
+    metadata:
+      labels:
+        app: backend
+        azure.workload.identity/use: "true"
+
+    spec:
+      serviceAccountName: backend-sa
+
+      imagePullSecrets:
+      - name: ghcr-secret
+
+      containers:
+      - name: backend
+        image: ghcr.io/yogesh8551/ai-film-production/backend:latest
+        imagePullPolicy: Always
+
+        ports:
+        - containerPort: 8000
+
+        env:
+        - name: APP_NAME
+          value: "AI Film Production House"
+
+        - name: MONGODB_URI
+          value: "mongodb://mongodb:27017/ai_film"
+
+        - name: MONGO_INITDB_DATABASE
+          value: "ai_film"
+
+        - name: JWT_ALGORITHM
+          value: "HS256"
+
+        - name: JWT_EXPIRATION_MINUTES
+          value: "1440"
+
+        - name: AZURE_KEY_VAULT_URL
+          value: "https://saas-ai-platform.vault.azure.net/"
+
+        - name: AWS_REGION
+          value: "us-east-1"
+
+        - name: AWS_S3_BUCKET
+          value: "ai-film-production-terraform-state-352818908537"
+
+        - name: AWS_S3_PREFIX
+          value: "saas-ai-platform"
+
+        - name: MOCK_WORKER_HOST
+          value: "http://backend:8000"
+
+        - name: BACKEND_PORT
+          value: "8000"
+
+        - name: HOST
+          value: "0.0.0.0"
+
+        - name: FRONTEND_URL
+          value: "http://20.120.121.123"
+
+        - name: CORS_ORIGINS
+          value: "http://20.120.121.123"
+
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 8000
+          initialDelaySeconds: 20
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 6
+
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 8000
+          initialDelaySeconds: 40
+          periodSeconds: 20
+          timeoutSeconds: 5
+          failureThreshold: 3
