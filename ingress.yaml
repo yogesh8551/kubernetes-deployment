@@ -7,6 +7,7 @@ spec:
   ingressClassName: webapprouting.kubernetes.azure.com
 
   rules:
+  - host: backend456.duckdns.org
   - http:
       paths:
       - path: /api
@@ -17,6 +18,9 @@ spec:
             port:
               number: 8000
 
+  - host: frontend123.duckdns.org
+  - http:
+      paths:
       - path: /
         pathType: Prefix
         backend:
