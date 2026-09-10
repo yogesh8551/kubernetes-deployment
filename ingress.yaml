@@ -3,12 +3,25 @@ kind: Ingress
 metadata:
   name: ai-film-ingress
   namespace: ai-film
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+
 spec:
   ingressClassName: webapprouting.kubernetes.azure.com
 
+  tls:
+  - hosts:
+    - frontend123.duckdns.org
+    secretName: frontend-tls
+
+  - hosts:
+    - backend456.duckdns.org
+    secretName: backend-tls
+
   rules:
+
   - host: backend456.duckdns.org
-  - http:
+    http:
       paths:
       - path: /api
         pathType: Prefix
@@ -19,7 +32,7 @@ spec:
               number: 8000
 
   - host: frontend123.duckdns.org
-  - http:
+    http:
       paths:
       - path: /
         pathType: Prefix
